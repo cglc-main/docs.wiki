@@ -26,12 +26,13 @@ points here).
 | [services/stalwart.md](Service:-Stalwart) | [operations/restore.md](Runbook:-Restore) — Postgres, Headscale, files, mail, etcd |
 | [services/nextcloud.md](Service:-Nextcloud) | [operations/secrets.md](Runbook:-Secrets) — editing and rotating secrets |
 | [services/monitoring.md](Service:-Monitoring) | [operations/storage-box.md](Runbook:-Storage-Box) |
+| | [operations/r2-guard.md](operations/r2-guard.md) — the cap on R2's bill; switching R2 off |
 
 ## Repositories
 
 | Repository | What it holds |
 |---|---|
-| [infra](https://github.com/cglc-main/infra) | OpenTofu (`tofu/`, `hosts/`) and Flux (`clusters/prod/`, `components/`) |
+| [infra](https://github.com/cglc-main/infra) | OpenTofu (`tofu/`, `hosts/`), Flux (`clusters/prod/`, `components/`) and the R2 guard (`cloudflare/r2-guard/`) |
 | [.github](https://github.com/cglc-main/.github) | Renovate policy, reusable workflows (release, PR titles), the Renovate runner |
 | [auth](https://github.com/cglc-main/auth) | Single sign-on (Ory) |
 | [bulbashenko.com](https://github.com/cglc-main/bulbashenko.com) | The site |
