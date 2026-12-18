@@ -6,17 +6,17 @@ vlsingle: `tier-2`).
 
 | | Where |
 |---|---|
-| Grafana | `grafana.int.bulbashenko.com` (SSO; `infra-admins` are admins). Break-glass: user `_admin` at `/login?disableAutoLogin`, Secret `grafana-admin`. Only the Prometheus (VictoriaMetrics) and Alertmanager datasources are loaded: Grafana 13 runs each bundled datasource as its own process, so the others are listed in `disable_plugins`, and the catalog apps are off (`preinstall_disabled`). A new datasource type: remove it from that list first. The datasources are read once at start by an init container (an init container's request does not add to the pod's, ~96 MiB less room): a changed datasource needs `kubectl -n monitoring rollout restart deploy/vm-grafana`. Dashboards are still picked up live. |
+| Grafana | `grafana.int.bulbashenko.com` (SSO for `infra-admins` and `infra-viewers`; `infra-admins` are GrafanaAdmin, everyone else Viewer). Break-glass: user `_admin` at `/login?disableAutoLogin`, Secret `grafana-admin`. Only the Prometheus (VictoriaMetrics) and Alertmanager datasources are loaded: Grafana 13 runs each bundled datasource as its own process, so the others are listed in `disable_plugins`, and the catalog apps are off (`preinstall_disabled`). A new datasource type: remove it from that list first. The datasources are read once at start by an init container (an init container's request does not add to the pod's, ~96 MiB less room): a changed datasource needs `kubectl -n monitoring rollout restart deploy/vm-grafana`. Dashboards are still picked up live. |
 | Our dashboards | **Health** (is anything broken; every tile green at 0) and **Resources** (memory, swap, CPU, disk) in Grafana; JSON in `infra/clusters/prod/monitoring/dashboards/` |
 | Logs (VictoriaLogs, 14 days) | `logs.int.bulbashenko.com` (UI at `/select/vmui`) |
 | Requests and VPA recommendations | `goldilocks.int.bulbashenko.com` |
-| Flux | `flux.int.bulbashenko.com` |
+| Flux | `flux.int.bulbashenko.com` (SSO for `infra-admins` and `infra-viewers`). The UI acts as the person, with the groups of their token, so the cluster's RBAC decides: `infra-admins` → `flux-web-admin` (reconcile, suspend, resume), `infra-viewers` → `infra-viewer` (read, no Secrets, no actions) |
 | Alerts | Telegram (Alertmanager; Flux failures directly) |
 
 - **Alert rules** are the standard kube-prometheus ones, and the group `r2` (in `release/stack.yaml`). `Watchdog`
   pings healthchecks.io every minute; when the pings stop, healthchecks.io tells Telegram (the dead man's switch).
 - **R2's free tier** (10 GB-month of storage, 1 million Class A and 10 million Class B operations a month) has no cap
-  of Cloudflare's; the cap is the R2 guard ([operations/r2-guard.md](../operations/r2-guard.md)). These alerts come
+  of Cloudflare's; the cap is the R2 guard ([operations/r2-guard.md](Runbook:-R2-Guard)). These alerts come
   earlier. `cloudflare-exporter` (`monitoring/cloudflare-exporter/`; user token `cglc-r2-metrics`, Account Analytics
   Read and Account Settings Read: exporter 0.2.3 exits on an account token) reads Cloudflare's analytics every minute.
   `R2StorageNearFreeTier` fires above 8 GB for an hour; `R2ClassAOperationsOverFreeTier` /
